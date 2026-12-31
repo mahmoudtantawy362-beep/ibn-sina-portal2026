@@ -364,7 +364,8 @@ th { background: #f8fafc; font-weight: 800; color: var(--navy-dark); }
                     </div>
                     <div class="field"><label>المادة</label><select id="cnt-subject"></select></div>
                     <div class="field"><label>الدكتور</label><select id="cnt-doctor"></select></div>
-                    <div class="field"><label>رابط الملف / الفيديو (URL)</label><input id="cnt-url" placeholder="https://..."></div>
+                    <div class="field"><label>اختيار ملف من الجهاز (فيديو / PDF / ملزمة)</label><input id="cnt-file" type="file" accept="video/*,application/pdf,.doc,.docx,.ppt,.pptx,.zip"></div>
+                    <div class="field"><label>أو رابط الملف / الفيديو (URL)</label><input id="cnt-url" placeholder="https://..."></div>
                     <div class="field"><button type="submit" class="btn btn-ok btn-block">نشر المحتوى</button></div>
                 </form>
                 <div id="cnt-msg" class="msg"></div>
@@ -488,7 +489,7 @@ async function showAppIfAuthorized(session) {
     }
     document.getElementById('auth-screen').style.display = 'none';
     document.getElementById('admin-app').style.display = 'block';
-    document.getElementById('admin-user-info').textContent = session.user.email || 'مدير';
+    document.getElementById('admin-user-info').textContent = 'حساب الإدارة المعتمد';
     await loadAllData();
     return true;
 }
@@ -663,19 +664,42 @@ function renderContents() {
 }
 document.getElementById('cnt-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const url = document.getElementById('cnt-url').value.trim();
+    const fileInput = document.getElementById('cnt-file');
+    const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+    let url = document.getElementById('cnt-url').value.trim();
     const type = document.getElementById('cnt-type').value;
+    const title = document.getElementById('cnt-title').value.trim();
+    let fileName = null;
+
+    if (file) {
+        if (!isCloud || !sb) return setMsg('cnt-msg', 'رفع الملفات يتطلب اتصال Supabase.', true);
+        const bucket = (window.IBN_SINA_CONFIG && window.IBN_SINA_CONFIG.STORAGE_BUCKET) || 'institute-media';
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = 'uploads/' + Date.now() + '_' + safeName;
+        setMsg('cnt-msg', 'جاري رفع الملف إلى التخزين السحابي...', false);
+        const up = await sb.storage.from(bucket).upload(path, file, { upsert: false });
+        if (up.error) return setMsg('cnt-msg', 'فشل رفع الملف: ' + up.error.message, true);
+        const pub = sb.storage.from(bucket).getPublicUrl(path);
+        url = (pub && pub.data && pub.data.publicUrl) ? pub.data.publicUrl : path;
+        fileName = file.name;
+    }
+
+    if (!url) return setMsg('cnt-msg', 'اختر ملفًا من الجهاز أو أدخل رابطًا.', true);
+
     const { error } = await sb.from('contents').insert([{
-        title: document.getElementById('cnt-title').value.trim(),
+        title,
         content_type: type,
         subject_id: document.getElementById('cnt-subject').value || null,
         doctor_id: document.getElementById('cnt-doctor').value || null,
         file_url: type === 'video' ? url : null,
         external_url: type !== 'video' ? url : null,
+        file_name: fileName,
         is_published: true
     }]);
     if (error) return setMsg('cnt-msg', error.message, true);
-    setMsg('cnt-msg', 'تم النشر.', false); e.target.reset(); await loadAllData();
+    setMsg('cnt-msg', file ? 'تم رفع الملف ونشره بنجاح.' : 'تم النشر بنجاح.', false);
+    e.target.reset();
+    await loadAllData();
 });
 
 function renderAnnouncements() {
@@ -719,5 +743,6 @@ document.getElementById('res-form').addEventListener('submit', async (e) => {
 </script>
 </body>
 </html>
+
 
 
