@@ -401,28 +401,31 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
         document.getElementById(btn.dataset.t).classList.add('active');
     });
 });
-
 document.getElementById('login-form').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const u = document.getElementById('u').value.trim();
-    const p = document.getElementById('p').value.trim();
-    const err = document.getElementById('err');
-    err.style.display = 'none';
-    if (!/^[0-9]{14}$/.test(p)) { err.textContent = 'الرقم القومي 14 رقمًا.'; err.style.display = 'block'; return; }
-    let approved = null;
-    if (isCloud && sbClient) {
-        const res = await sbClient.from('registration_requests').select('full_name_4, national_id, status, role').eq('national_id', p).eq('status', 'approved').maybeSingle();
-        if (res.data && normName(res.data.full_name_4) === normName(u)) approved = res.data;
-    } else if (store && store.readLocal) {
-        approved = (store.readLocal().registration_requests || []).find(r => r.status === 'approved' && r.national_id === p && normName(r.full_name_4) === normName(u));
-    }
-    if (!approved) { err.textContent = 'البيانات غير مطابقة أو غير معتمدة.'; err.style.display = 'block'; return; }
-    CURRENT_USER = { name: approved.full_name_4, nid: p, role: approved.role || 'student' };
-    applyWatermark(CURRENT_USER);
-    document.getElementById('welcome-student').textContent = 'مرحبًا: ' + CURRENT_USER.name + ' (' + roleLabel(CURRENT_USER.role) + ')';
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('portal').style.display = 'block';
-    loadData();
+  e.preventDefault();
+  const u = document.getElementById('u').value.trim();
+  const p = document.getElementById('p').value.trim();
+  const err = document.getElementById('err');
+  err.style.display = 'none';
+  if (!/^[0-9]{14}$/.test(p)) { err.textContent = 'الرقم القومي 14 رقمًا'; err.style.display = 'block'; return; }
+  let approved = null;
+  if (isCloud && sbClient) {
+    const res = await sbClient.rpc('verify_trainee_login', {
+      p_full_name: u,
+      p_national_id: p
+    });
+    const row = Array.isArray(res.data) ? res.data[0] : res.data;
+    if (!res.error && row && normName(row.full_name_4) === normName(u)) approved = row;
+  } else if (store && store.readLocal) {
+    approved = (store.readLocal().registration_requests || []).find(r => r.status === 'approved' && r.national_id === p && normName(r.full_name_4) === normName(u));
+  }
+  if (!approved) { err.textContent = 'البيانات غير مطابقة أو غير معتمدة.'; err.style.display = 'block'; return; }
+  CURRENT_USER = { name: approved.full_name_4, nid: p, role: approved.role || 'student' };
+  applyWatermark(CURRENT_USER);
+  document.getElementById('welcome-student').textContent = 'مرحبًا: ' + CURRENT_USER.name + ' (' + roleLabel(CURRENT_USER.role) + ')';
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('portal').style.display = 'block';
+  loadData();
 });
 
 async function logout() {
