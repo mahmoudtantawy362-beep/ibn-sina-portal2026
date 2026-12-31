@@ -526,15 +526,24 @@ async function signOutAdmin() {
 async function loadAllData() {
     if (!isCloud || !sb) return;
     const [req, doc, sub, cnt, ann, res] = await Promise.all([
-        sb.from('registration_requests').select('*').order('created_at', { ascending: false }),
+        sb.from('registration_requests').select('*'),
         sb.from('doctors').select('*').order('display_order'),
         sb.from('subjects').select('*').order('display_order'),
         sb.from('contents').select('*').order('created_at', { ascending: false }),
         sb.from('announcements').select('*').order('created_at', { ascending: false }),
         sb.from('admission_results').select('*').order('created_at', { ascending: false })
     ]);
-    if (req.error) setMsg('requests-msg', 'خطأ قراءة الطلبات (RLS): ' + req.error.message, true);
-    STATE.requests = req.data || [];
+    if (req.error) {
+        const retry = await sb.from('registration_requests').select('*');
+        if (!retry.error) {
+            STATE.requests = retry.data || [];
+        } else {
+            setMsg('requests-msg', 'خطأ قراءة الطلبات (RLS): ' + req.error.message, true);
+        }
+    } else {
+        STATE.requests = req.data || [];
+    }
+    if (!req.error) STATE.requests = req.data || [];
     STATE.doctors = doc.data || [];
     STATE.subjects = sub.data || [];
     STATE.contents = cnt.data || [];
@@ -560,12 +569,14 @@ function updateStats() {
 }
 
 function renderRequests() {
+    STATE.requests.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
     const q = (document.getElementById('q-search').value || '').trim().toLowerCase();
     const st = document.getElementById('q-status').value;
-    const rows = STATE.requests.filter(r =>
-        (st === 'all' || r.status === st) &&
-        (!q || String(r.full_name_4 || '').toLowerCase().includes(q) || String(r.national_id || '').includes(q))
-    );
+    const rows = STATE.requests.filter(r => {
+        const rStatus = (r.status || 'pending').toLowerCase();
+        return (st === 'all' || rStatus === st) &&
+            (!q || String(r.full_name_4 || '').toLowerCase().includes(q) || String(r.national_id || '').includes(q));
+    });
     const tb = document.getElementById('requests-tbody');
     if (!rows.length) { tb.innerHTML = '<tr><td colspan="6">لا توجد طلبات مطابقة.</td></tr>'; return; }
     tb.innerHTML = rows.map(r => {
@@ -743,6 +754,7 @@ document.getElementById('res-form').addEventListener('submit', async (e) => {
 </script>
 </body>
 </html>
+
 
 
 
