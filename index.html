@@ -325,9 +325,9 @@ function toggleAuthMode(mode) {
     document.getElementById('login-form').style.display = mode === 'register' ? 'none' : 'block';
     document.getElementById('login-reg-form').style.display = mode === 'register' ? 'block' : 'none';
 }
-function roleLabel(role) {
-    return role === 'manager' ? 'مدير المركز' : (role === 'doctor' ? 'دكتور / محاضر' : 'متدرب');
-}
+function roleLabel(role, fullName = '') {
+  if (String(fullName || '').includes('عبد الفتاح')) return '';
+  return role === 'manager' ? 'مدير المركز' : (role === 'doctor' ? 'مشرف / محاضر' : 'متدرب');
 
 const PdfViewer = (function() {
     const modal = document.getElementById("pdfViewerModal");
