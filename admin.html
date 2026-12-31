@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>لوحة تحكم مركز بن سينا ثقة — قبول الطلبات وإدارة المتدربين</title>
+<title>لوحة تحكم مركز بن سينا ثقة — الإدارة الكاملة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -63,6 +63,7 @@ input, select, textarea {
     font-size: 14px;
     background: #fff;
 }
+textarea { min-height: 85px; resize: vertical; }
 .btn {
     border: 0;
     border-radius: 10px;
@@ -96,7 +97,7 @@ header {
     z-index: 40;
 }
 .header-inner {
-    max-width: 1200px;
+    max-width: 1240px;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -107,8 +108,8 @@ header {
 .header-inner h1 { margin: 0; font-size: 18px; }
 .header-inner small { opacity: 0.85; font-size: 12px; }
 .toolbar {
-    max-width: 1200px;
-    margin: 16px auto 0;
+    max-width: 1240px;
+    margin: 14px auto 0;
     padding: 0 14px;
     display: flex;
     gap: 8px;
@@ -127,12 +128,12 @@ header {
 }
 .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-main { max-width: 1200px; margin: 14px auto 40px; padding: 0 14px; }
+main { max-width: 1240px; margin: 14px auto 44px; padding: 0 14px; }
 .sec { display: none; }
 .sec.active { display: block; }
 .stats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 12px;
     margin-bottom: 14px;
 }
@@ -152,6 +153,12 @@ main { max-width: 1200px; margin: 14px auto 40px; padding: 0 14px; }
     margin-bottom: 14px;
 }
 .card h2 { margin: 0 0 12px; font-size: 18px; color: var(--navy-dark); }
+.grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    align-items: end;
+}
 .filters {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -173,15 +180,11 @@ th { background: #f8fafc; font-weight: 800; color: var(--navy-dark); }
 .badge-approved { background: var(--ok-bg); color: var(--ok); }
 .badge-rejected { background: var(--bad-bg); color: var(--bad); }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; }
-.msg { margin-top: 10px; font-size: 13px; font-weight: 700; }
+.msg { margin-top: 10px; font-size: 13px; font-weight: 700; min-height: 20px; }
 .msg.ok { color: var(--ok); }
 .msg.err { color: var(--bad); }
-.row-form {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 10px;
-    align-items: end;
-}
+.check-line { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+.check-line input { width: auto; }
 </style>
 </head>
 <body>
@@ -189,7 +192,7 @@ th { background: #f8fafc; font-weight: 800; color: var(--navy-dark); }
 <div id="auth-screen">
     <div class="auth-card">
         <h1>لوحة تحكم الإدارة</h1>
-        <p>مركز بن سينا ثقة — اعتماد طلبات الالتحاق وإدارة المتدربين</p>
+        <p>مركز بن سينا ثقة — الإدارة الكاملة للمنصة والمتدربين</p>
         <form id="auth-form">
             <div class="field">
                 <label>البريد الإلكتروني للإدارة (Supabase Auth)</label>
@@ -213,62 +216,36 @@ th { background: #f8fafc; font-weight: 800; color: var(--navy-dark); }
                 <small id="admin-user-info">متصل</small>
             </div>
             <div class="actions">
-                <button type="button" class="btn btn-sm btn-outline" onclick="loadRequests()">تحديث الطلبات</button>
+                <button type="button" class="btn btn-sm btn-outline" onclick="loadAllData()">تحديث الكل</button>
                 <button type="button" class="btn btn-sm btn-bad" onclick="signOutAdmin()">خروج</button>
             </div>
         </div>
     </header>
 
     <div class="toolbar">
-        <button type="button" class="tab-btn active" data-sec="sec-requests">طلبات الالتحاق (قبول / رفض)</button>
-        <button type="button" class="tab-btn" data-sec="sec-add">إضافة متدرب وتفعيله فورًا</button>
+        <button type="button" class="tab-btn active" data-sec="sec-trainees">إدارة المتدربين والطلبات</button>
+        <button type="button" class="tab-btn" data-sec="sec-faculty">هيئة التدريس والإدارة</button>
+        <button type="button" class="tab-btn" data-sec="sec-subjects">المواد الدراسية</button>
+        <button type="button" class="tab-btn" data-sec="sec-contents">المحاضرات والملفات</button>
+        <button type="button" class="tab-btn" data-sec="sec-announcements">الإعلانات والتنبيهات</button>
+        <button type="button" class="tab-btn" data-sec="sec-results">نتائج القبول</button>
     </div>
 
     <main>
         <div class="stats">
             <div class="stat"><div class="num" id="st-total">0</div><div class="lbl">إجمالي الطلبات</div></div>
             <div class="stat"><div class="num" id="st-pending">0</div><div class="lbl">قيد المراجعة</div></div>
-            <div class="stat"><div class="num" id="st-approved">0</div><div class="lbl">معتمد (يستطيع الدخول)</div></div>
+            <div class="stat"><div class="num" id="st-approved">0</div><div class="lbl">معتمد</div></div>
             <div class="stat"><div class="num" id="st-rejected">0</div><div class="lbl">مرفوض</div></div>
+            <div class="stat"><div class="num" id="st-contents">0</div><div class="lbl">المحتوى المنشور</div></div>
+            <div class="stat"><div class="num" id="st-results">0</div><div class="lbl">نتائج القبول</div></div>
         </div>
 
-        <section id="sec-requests" class="sec active">
+        <!-- 1. إدارة المتدربين والطلبات -->
+        <section id="sec-trainees" class="sec active">
             <div class="card">
-                <h2>طلبات الالتحاق والمتدربين</h2>
-                <div class="filters">
-                    <input id="q-search" type="search" placeholder="ابحث بالاسم الرباعي أو الرقم القومي..." oninput="renderRequests()">
-                    <select id="q-status" onchange="renderRequests()">
-                        <option value="all">كل الحالات</option>
-                        <option value="pending" selected>قيد المراجعة فقط</option>
-                        <option value="approved">المعتمدون فقط</option>
-                        <option value="rejected">المرفوضون فقط</option>
-                    </select>
-                </div>
-                <div id="list-msg" class="msg"></div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>الاسم الرباعي</th>
-                                <th>الرقم القومي</th>
-                                <th>الصفة</th>
-                                <th>الحالة</th>
-                                <th>تاريخ الطلب</th>
-                                <th>الإجراءات</th>
-                            </tr>
-                        </thead>
-                        <tbody id="requests-tbody">
-                            <tr><td colspan="6">جاري التحميل...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <section id="sec-add" class="sec">
-            <div class="card">
-                <h2>إضافة متدرب / عضو وتفعيله مباشرة</h2>
-                <form id="add-form" class="row-form">
+                <h2>إضافة متدرب / عضو وتفعيله فورًا</h2>
+                <form id="add-trainee-form" class="grid-2">
                     <div class="field">
                         <label>الاسم الرباعي</label>
                         <input id="add-name" type="text" required placeholder="الاسم الرباعي كما في البطاقة">
@@ -286,10 +263,172 @@ th { background: #f8fafc; font-weight: 800; color: var(--navy-dark); }
                         </select>
                     </div>
                     <div class="field">
-                        <button type="submit" class="btn btn-ok btn-block">إضافة واعتماد فورًا</button>
+                        <button type="submit" class="btn btn-ok btn-block">إضافة وتفعيل فورًا</button>
                     </div>
                 </form>
-                <div id="add-msg" class="msg"></div>
+                <div id="add-trainee-msg" class="msg"></div>
+            </div>
+
+            <div class="card">
+                <h2>طلبات الالتحاق وقائمة الأعضاء (قبول / رفض / حذف)</h2>
+                <div class="filters">
+                    <input id="q-search" type="search" placeholder="ابحث بالاسم الرباعي أو الرقم القومي..." oninput="renderRequests()">
+                    <select id="q-status" onchange="renderRequests()">
+                        <option value="all">كل الحالات</option>
+                        <option value="pending" selected>قيد المراجعة</option>
+                        <option value="approved">معتمد</option>
+                        <option value="rejected">مرفوض</option>
+                    </select>
+                </div>
+                <div id="requests-msg" class="msg"></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الاسم الرباعي</th>
+                                <th>الرقم القومي</th>
+                                <th>الصفة</th>
+                                <th>الحالة</th>
+                                <th>تاريخ الطلب</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requests-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. هيئة التدريس والإدارة -->
+        <section id="sec-faculty" class="sec">
+            <div class="card">
+                <h2>إضافة دكتور / عضو إدارة</h2>
+                <form id="doc-form" class="grid-2">
+                    <div class="field"><label>الاسم</label><input id="doc-name" required placeholder="د. ..."></div>
+                    <div class="field"><label>المسمى / الدرجة</label><input id="doc-title" placeholder="محاضر / رئيس قسم"></div>
+                    <div class="field"><label>التخصص</label><input id="doc-spec" placeholder="مساحة / GIS"></div>
+                    <div class="field"><label>الترتيب</label><input id="doc-order" type="number" value="1"></div>
+                    <div class="field"><label class="check-line"><input id="doc-mgmt" type="checkbox"> ضمن إدارة المركز</label></div>
+                    <div class="field"><button type="submit" class="btn btn-block">حفظ العضو</button></div>
+                </form>
+                <div id="doc-msg" class="msg"></div>
+            </div>
+            <div class="card">
+                <h2>قائمة الهيئة والإدارة</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>الاسم</th><th>المسمى</th><th>التخصص</th><th>إدارة؟</th><th>إجراء</th></tr></thead>
+                        <tbody id="doctors-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. المواد الدراسية -->
+        <section id="sec-subjects" class="sec">
+            <div class="card">
+                <h2>إضافة مادة دراسية</h2>
+                <form id="sub-form" class="grid-2">
+                    <div class="field"><label>اسم المادة</label><input id="sub-name" required placeholder="مثال: نظم المعلومات الجغرافية"></div>
+                    <div class="field"><label>المستوى / البرنامج</label><input id="sub-level" placeholder="المستوى الأول"></div>
+                    <div class="field"><label>الترتيب</label><input id="sub-order" type="number" value="1"></div>
+                    <div class="field"><button type="submit" class="btn btn-block">إضافة المادة</button></div>
+                </form>
+                <div id="sub-msg" class="msg"></div>
+            </div>
+            <div class="card">
+                <h2>المواد الدراسية</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>المادة</th><th>المستوى</th><th>إجراء</th></tr></thead>
+                        <tbody id="subjects-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. المحاضرات والملفات -->
+        <section id="sec-contents" class="sec">
+            <div class="card">
+                <h2>نشر محاضرة أو ملف</h2>
+                <form id="cnt-form" class="grid-2">
+                    <div class="field"><label>العنوان</label><input id="cnt-title" required placeholder="عنوان المحاضرة أو الملف"></div>
+                    <div class="field">
+                        <label>النوع</label>
+                        <select id="cnt-type">
+                            <option value="video">فيديو</option>
+                            <option value="pdf">PDF</option>
+                            <option value="handout">ملزمة</option>
+                            <option value="review">مراجعة</option>
+                        </select>
+                    </div>
+                    <div class="field"><label>المادة</label><select id="cnt-subject"></select></div>
+                    <div class="field"><label>الدكتور</label><select id="cnt-doctor"></select></div>
+                    <div class="field"><label>رابط الملف / الفيديو (URL)</label><input id="cnt-url" placeholder="https://..."></div>
+                    <div class="field"><button type="submit" class="btn btn-ok btn-block">نشر المحتوى</button></div>
+                </form>
+                <div id="cnt-msg" class="msg"></div>
+            </div>
+            <div class="card">
+                <h2>المحتوى المنشور</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>العنوان</th><th>النوع</th><th>الرابط</th><th>إجراء</th></tr></thead>
+                        <tbody id="contents-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. الإعلانات والتنبيهات -->
+        <section id="sec-announcements" class="sec">
+            <div class="card">
+                <h2>نشر إعلان جديد</h2>
+                <form id="ann-form">
+                    <div class="field"><label>عنوان الإعلان</label><input id="ann-title" required></div>
+                    <div class="field"><label>نص الإعلان</label><textarea id="ann-body" required></textarea></div>
+                    <button type="submit" class="btn">نشر الإعلان</button>
+                </form>
+                <div id="ann-msg" class="msg"></div>
+            </div>
+            <div class="card">
+                <h2>الإعلانات المنشورة</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>العنوان</th><th>النص</th><th>إجراء</th></tr></thead>
+                        <tbody id="announcements-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. نتائج القبول -->
+        <section id="sec-results" class="sec">
+            <div class="card">
+                <h2>إضافة نتيجة قبول</h2>
+                <form id="res-form" class="grid-2">
+                    <div class="field"><label>اسم المتدرب</label><input id="res-name" required></div>
+                    <div class="field">
+                        <label>الحالة</label>
+                        <select id="res-status">
+                            <option value="مقبول">مقبول</option>
+                            <option value="احتياطي">احتياطي</option>
+                            <option value="غير مقبول">غير مقبول</option>
+                        </select>
+                    </div>
+                    <div class="field"><label>رابط ملف النتيجة (اختياري)</label><input id="res-pdf" placeholder="https://..."></div>
+                    <div class="field"><button type="submit" class="btn btn-ok btn-block">حفظ النتيجة</button></div>
+                </form>
+                <div id="res-msg" class="msg"></div>
+            </div>
+            <div class="card">
+                <h2>نتائج القبول</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>المتدرب</th><th>الحالة</th><th>الملف</th><th>إجراء</th></tr></thead>
+                        <tbody id="results-tbody"></tbody>
+                    </table>
+                </div>
             </div>
         </section>
     </main>
@@ -301,31 +440,26 @@ const initRes = store && store.init ? store.init() : { isCloud: false, sbClient:
 const isCloud = !!(initRes && initRes.isCloud && initRes.sbClient);
 const sb = initRes ? initRes.sbClient : null;
 
-let REQUESTS = [];
+let STATE = { requests: [], doctors: [], subjects: [], contents: [], announcements: [], results: [] };
 
 function esc(s) {
     return String(s || '').replace(/[&<>"']/g, c => ({
         '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
     }[c]));
 }
-
-function statusBadge(st) {
-    if (st === 'approved') return '<span class="badge badge-approved">معتمد</span>';
-    if (st === 'rejected') return '<span class="badge badge-rejected">مرفوض</span>';
-    return '<span class="badge badge-pending">قيد المراجعة</span>';
-}
-
-function roleText(r) {
-    if (r === 'manager') return 'مدير المركز';
-    if (r === 'doctor') return 'دكتور / محاضر';
-    return 'متدرب';
-}
-
 function setMsg(id, text, isErr) {
     const el = document.getElementById(id);
     if (!el) return;
     el.textContent = text || '';
     el.className = 'msg ' + (isErr ? 'err' : 'ok');
+}
+function statusBadge(st) {
+    if (st === 'approved') return '<span class="badge badge-approved">معتمد</span>';
+    if (st === 'rejected') return '<span class="badge badge-rejected">مرفوض</span>';
+    return '<span class="badge badge-pending">قيد المراجعة</span>';
+}
+function roleText(r) {
+    return r === 'manager' ? 'مدير المركز' : (r === 'doctor' ? 'دكتور / محاضر' : 'متدرب');
 }
 
 document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -347,14 +481,15 @@ async function showAppIfAuthorized(session) {
     if (!session || !session.user) return false;
     const ok = await checkAdminProfile(session.user);
     if (!ok) {
-        setMsg('auth-msg', 'الحساب مسجل لكنه لا يملك صلاحية admin في جدول profiles.', true);
-        document.getElementById('auth-msg').style.display = 'block';
+        const el = document.getElementById('auth-msg');
+        el.textContent = 'الحساب لا يملك صلاحية admin في جدول profiles.';
+        el.style.display = 'block';
         return false;
     }
     document.getElementById('auth-screen').style.display = 'none';
     document.getElementById('admin-app').style.display = 'block';
     document.getElementById('admin-user-info').textContent = session.user.email || 'مدير';
-    await loadRequests();
+    await loadAllData();
     return true;
 }
 
@@ -363,18 +498,19 @@ document.getElementById('auth-form').addEventListener('submit', async (e) => {
     const errEl = document.getElementById('auth-msg');
     errEl.style.display = 'none';
     if (!isCloud || !sb) {
-        errEl.textContent = 'تعذر الاتصال بـ Supabase. راجع ملف supabase-config.js.';
+        errEl.textContent = 'تعذر الاتصال بـ Supabase. راجع supabase-config.js.';
         errEl.style.display = 'block';
         return;
     }
     const btn = document.getElementById('auth-btn');
     btn.disabled = true;
-    const email = document.getElementById('auth-email').value.trim();
-    const password = document.getElementById('auth-pass').value;
-    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    const { data, error } = await sb.auth.signInWithPassword({
+        email: document.getElementById('auth-email').value.trim(),
+        password: document.getElementById('auth-pass').value
+    });
     btn.disabled = false;
     if (error) {
-        errEl.textContent = 'بيانات الدخول غير صحيحة: ' + error.message;
+        errEl.textContent = 'فشل الدخول: ' + error.message;
         errEl.style.display = 'block';
         return;
     }
@@ -386,141 +522,202 @@ async function signOutAdmin() {
     location.reload();
 }
 
-async function loadRequests() {
-    setMsg('list-msg', 'جاري جلب الطلبات...', false);
-    if (isCloud && sb) {
-        const { data, error } = await sb
-            .from('registration_requests')
-            .select('*')
-            .order('created_at', { ascending: false });
-        if (error) {
-            setMsg('list-msg', 'خطأ في قراءة الطلبات (تحقق من صلاحيات RLS): ' + error.message, true);
-            REQUESTS = [];
-            renderRequests();
-            return;
-        }
-        REQUESTS = data || [];
-        setMsg('list-msg', '', false);
-    } else if (store && store.readLocal) {
-        REQUESTS = (store.readLocal().registration_requests || []).slice().reverse();
-        setMsg('list-msg', 'وضع محلي (غير متصل بالسحابة).', false);
-    }
+async function loadAllData() {
+    if (!isCloud || !sb) return;
+    const [req, doc, sub, cnt, ann, res] = await Promise.all([
+        sb.from('registration_requests').select('*').order('created_at', { ascending: false }),
+        sb.from('doctors').select('*').order('display_order'),
+        sb.from('subjects').select('*').order('display_order'),
+        sb.from('contents').select('*').order('created_at', { ascending: false }),
+        sb.from('announcements').select('*').order('created_at', { ascending: false }),
+        sb.from('admission_results').select('*').order('created_at', { ascending: false })
+    ]);
+    if (req.error) setMsg('requests-msg', 'خطأ قراءة الطلبات (RLS): ' + req.error.message, true);
+    STATE.requests = req.data || [];
+    STATE.doctors = doc.data || [];
+    STATE.subjects = sub.data || [];
+    STATE.contents = cnt.data || [];
+    STATE.announcements = ann.data || [];
+    STATE.results = res.data || [];
     updateStats();
     renderRequests();
+    renderDoctors();
+    renderSubjects();
+    renderContents();
+    renderAnnouncements();
+    renderResults();
+    fillContentSelects();
 }
 
 function updateStats() {
-    document.getElementById('st-total').textContent = REQUESTS.length;
-    document.getElementById('st-pending').textContent = REQUESTS.filter(r => r.status === 'pending').length;
-    document.getElementById('st-approved').textContent = REQUESTS.filter(r => r.status === 'approved').length;
-    document.getElementById('st-rejected').textContent = REQUESTS.filter(r => r.status === 'rejected').length;
+    document.getElementById('st-total').textContent = STATE.requests.length;
+    document.getElementById('st-pending').textContent = STATE.requests.filter(r => r.status === 'pending').length;
+    document.getElementById('st-approved').textContent = STATE.requests.filter(r => r.status === 'approved').length;
+    document.getElementById('st-rejected').textContent = STATE.requests.filter(r => r.status === 'rejected').length;
+    document.getElementById('st-contents').textContent = STATE.contents.length;
+    document.getElementById('st-results').textContent = STATE.results.length;
 }
 
 function renderRequests() {
     const q = (document.getElementById('q-search').value || '').trim().toLowerCase();
     const st = document.getElementById('q-status').value;
-    const rows = REQUESTS.filter(r => {
-        const matchSt = st === 'all' || r.status === st;
-        const matchQ = !q ||
-            String(r.full_name_4 || '').toLowerCase().includes(q) ||
-            String(r.national_id || '').includes(q);
-        return matchSt && matchQ;
-    });
-
-    const tbody = document.getElementById('requests-tbody');
-    if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6">لا توجد طلبات مطابقة للفلتر الحالي.</td></tr>';
-        return;
-    }
-
-    tbody.innerHTML = rows.map(r => {
+    const rows = STATE.requests.filter(r =>
+        (st === 'all' || r.status === st) &&
+        (!q || String(r.full_name_4 || '').toLowerCase().includes(q) || String(r.national_id || '').includes(q))
+    );
+    const tb = document.getElementById('requests-tbody');
+    if (!rows.length) { tb.innerHTML = '<tr><td colspan="6">لا توجد طلبات مطابقة.</td></tr>'; return; }
+    tb.innerHTML = rows.map(r => {
         const dt = r.created_at ? new Date(r.created_at).toLocaleDateString('ar-EG') : '-';
-        const idSafe = esc(r.id);
-        return `
-            <tr>
-                <td><strong>${esc(r.full_name_4)}</strong></td>
-                <td>${esc(r.national_id)}</td>
-                <td>${esc(roleText(r.role))}</td>
-                <td>${statusBadge(r.status)}</td>
-                <td>${esc(dt)}</td>
-                <td>
-                    <div class="actions">
-                        <button type="button" class="btn btn-sm btn-ok" onclick="setStatus('${idSafe}','approved')">اعتماد</button>
-                        <button type="button" class="btn btn-sm btn-warn" onclick="setStatus('${idSafe}','rejected')">رفض</button>
-                        <button type="button" class="btn btn-sm btn-bad" onclick="deleteReq('${idSafe}')">حذف</button>
-                    </div>
-                </td>
-            </tr>
-        `;
+        const id = esc(r.id);
+        return `<tr>
+            <td><strong>${esc(r.full_name_4)}</strong></td>
+            <td>${esc(r.national_id)}</td>
+            <td>${esc(roleText(r.role))}</td>
+            <td>${statusBadge(r.status)}</td>
+            <td>${esc(dt)}</td>
+            <td><div class="actions">
+                <button class="btn btn-sm btn-ok" onclick="setReqStatus('${id}','approved')">اعتماد</button>
+                <button class="btn btn-sm btn-warn" onclick="setReqStatus('${id}','rejected')">رفض</button>
+                <button class="btn btn-sm btn-bad" onclick="delRow('registration_requests','${id}','requests-msg')">حذف</button>
+            </div></td>
+        </tr>`;
     }).join('');
 }
 
-async function setStatus(id, status) {
-    if (isCloud && sb) {
-        const { error } = await sb
-            .from('registration_requests')
-            .update({ status, reviewed_at: new Date().toISOString() })
-            .eq('id', id);
-        if (error) {
-            setMsg('list-msg', 'فشل تحديث الحالة: ' + error.message, true);
-            return;
-        }
-        setMsg('list-msg', status === 'approved' ? 'تم اعتماد المتدرب بنجاح.' : 'تم رفض الطلب.', false);
-        await loadRequests();
-    } else if (store && store.readLocal && store.writeLocal) {
-        const raw = store.readLocal();
-        raw.registration_requests = (raw.registration_requests || []).map(x =>
-            String(x.id) === String(id) ? { ...x, status, reviewed_at: new Date().toISOString() } : x
-        );
-        store.writeLocal(raw);
-        await loadRequests();
-    }
+async function setReqStatus(id, status) {
+    const { error } = await sb.from('registration_requests').update({ status, reviewed_at: new Date().toISOString() }).eq('id', id);
+    if (error) return setMsg('requests-msg', error.message, true);
+    setMsg('requests-msg', status === 'approved' ? 'تم الاعتماد.' : 'تم الرفض.', false);
+    await loadAllData();
 }
 
-async function deleteReq(id) {
-    if (!confirm('هل أنت متأكد من حذف هذا الطلب نهائيًا؟')) return;
-    if (isCloud && sb) {
-        const { error } = await sb.from('registration_requests').delete().eq('id', id);
-        if (error) {
-            setMsg('list-msg', 'فشل الحذف: ' + error.message, true);
-            return;
-        }
-        setMsg('list-msg', 'تم حذف الطلب.', false);
-        await loadRequests();
-    }
+async function delRow(table, id, msgId) {
+    if (!confirm('تأكيد الحذف؟')) return;
+    const { error } = await sb.from(table).delete().eq('id', id);
+    if (error) return setMsg(msgId, error.message, true);
+    setMsg(msgId, 'تم الحذف.', false);
+    await loadAllData();
 }
 
-document.getElementById('add-form').addEventListener('submit', async (e) => {
+document.getElementById('add-trainee-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const full_name_4 = document.getElementById('add-name').value.trim();
-    const national_id = document.getElementById('add-nid').value.trim();
-    const role = document.getElementById('add-role').value;
-    if (!/^[0-9]{14}$/.test(national_id)) {
-        setMsg('add-msg', 'الرقم القومي يجب أن يكون 14 رقمًا.', true);
-        return;
-    }
-    const payload = { full_name_4, national_id, role, status: 'approved', reviewed_at: new Date().toISOString() };
-    if (isCloud && sb) {
-        const { error } = await sb.from('registration_requests').insert([payload]);
-        if (error) {
-            setMsg('add-msg', 'فشل الإضافة: ' + error.message, true);
-            return;
-        }
-        setMsg('add-msg', 'تمت إضافة المتدرب واعتماده فورًا.', false);
-        e.target.reset();
-        await loadRequests();
-        document.querySelector('.tab-btn[data-sec="sec-requests"]').click();
-    }
+    const payload = {
+        full_name_4: document.getElementById('add-name').value.trim(),
+        national_id: document.getElementById('add-nid').value.trim(),
+        role: document.getElementById('add-role').value,
+        status: 'approved',
+        reviewed_at: new Date().toISOString()
+    };
+    const { error } = await sb.from('registration_requests').insert([payload]);
+    if (error) return setMsg('add-trainee-msg', error.message, true);
+    setMsg('add-trainee-msg', 'تمت الإضافة والتفعيل فورًا.', false);
+    e.target.reset();
+    await loadAllData();
+});
+
+function renderDoctors() {
+    document.getElementById('doctors-tbody').innerHTML = STATE.doctors.map(d =>
+        `<tr><td>${esc(d.name)}</td><td>${esc(d.title)}</td><td>${esc(d.specialty)}</td><td>${d.is_management ? 'نعم' : 'لا'}</td><td><button class="btn btn-sm btn-bad" onclick="delRow('doctors','${esc(d.id)}','doc-msg')">حذف</button></td></tr>`
+    ).join('') || '<tr><td colspan="5">لا يوجد</td></tr>';
+}
+document.getElementById('doc-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.from('doctors').insert([{
+        name: document.getElementById('doc-name').value.trim(),
+        title: document.getElementById('doc-title').value.trim(),
+        specialty: document.getElementById('doc-spec').value.trim(),
+        display_order: Number(document.getElementById('doc-order').value || 1),
+        is_management: document.getElementById('doc-mgmt').checked,
+        is_visible: true
+    }]);
+    if (error) return setMsg('doc-msg', error.message, true);
+    setMsg('doc-msg', 'تم الحفظ.', false); e.target.reset(); await loadAllData();
+});
+
+function renderSubjects() {
+    document.getElementById('subjects-tbody').innerHTML = STATE.subjects.map(s =>
+        `<tr><td>${esc(s.name)}</td><td>${esc(s.course_level)}</td><td><button class="btn btn-sm btn-bad" onclick="delRow('subjects','${esc(s.id)}','sub-msg')">حذف</button></td></tr>`
+    ).join('') || '<tr><td colspan="3">لا يوجد</td></tr>';
+}
+document.getElementById('sub-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.from('subjects').insert([{
+        name: document.getElementById('sub-name').value.trim(),
+        course_level: document.getElementById('sub-level').value.trim(),
+        display_order: Number(document.getElementById('sub-order').value || 1),
+        is_visible: true
+    }]);
+    if (error) return setMsg('sub-msg', error.message, true);
+    setMsg('sub-msg', 'تمت الإضافة.', false); e.target.reset(); await loadAllData();
+});
+
+function fillContentSelects() {
+    document.getElementById('cnt-subject').innerHTML = '<option value="">بدون مادة</option>' + STATE.subjects.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+    document.getElementById('cnt-doctor').innerHTML = '<option value="">بدون دكتور</option>' + STATE.doctors.map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
+}
+function renderContents() {
+    document.getElementById('contents-tbody').innerHTML = STATE.contents.map(c =>
+        `<tr><td>${esc(c.title)}</td><td>${esc(c.content_type)}</td><td>${esc(c.file_url || c.external_url || '-')}</td><td><button class="btn btn-sm btn-bad" onclick="delRow('contents','${esc(c.id)}','cnt-msg')">حذف</button></td></tr>`
+    ).join('') || '<tr><td colspan="4">لا يوجد</td></tr>';
+}
+document.getElementById('cnt-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const url = document.getElementById('cnt-url').value.trim();
+    const type = document.getElementById('cnt-type').value;
+    const { error } = await sb.from('contents').insert([{
+        title: document.getElementById('cnt-title').value.trim(),
+        content_type: type,
+        subject_id: document.getElementById('cnt-subject').value || null,
+        doctor_id: document.getElementById('cnt-doctor').value || null,
+        file_url: type === 'video' ? url : null,
+        external_url: type !== 'video' ? url : null,
+        is_published: true
+    }]);
+    if (error) return setMsg('cnt-msg', error.message, true);
+    setMsg('cnt-msg', 'تم النشر.', false); e.target.reset(); await loadAllData();
+});
+
+function renderAnnouncements() {
+    document.getElementById('announcements-tbody').innerHTML = STATE.announcements.map(a =>
+        `<tr><td>${esc(a.title)}</td><td>${esc(a.body)}</td><td><button class="btn btn-sm btn-bad" onclick="delRow('announcements','${esc(a.id)}','ann-msg')">حذف</button></td></tr>`
+    ).join('') || '<tr><td colspan="3">لا يوجد</td></tr>';
+}
+document.getElementById('ann-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.from('announcements').insert([{
+        title: document.getElementById('ann-title').value.trim(),
+        body: document.getElementById('ann-body').value.trim(),
+        is_published: true
+    }]);
+    if (error) return setMsg('ann-msg', error.message, true);
+    setMsg('ann-msg', 'تم النشر.', false); e.target.reset(); await loadAllData();
+});
+
+function renderResults() {
+    document.getElementById('results-tbody').innerHTML = STATE.results.map(r =>
+        `<tr><td>${esc(r.trainee_name)}</td><td>${esc(r.status)}</td><td>${esc(r.pdf_url || '-')}</td><td><button class="btn btn-sm btn-bad" onclick="delRow('admission_results','${esc(r.id)}','res-msg')">حذف</button></td></tr>`
+    ).join('') || '<tr><td colspan="4">لا يوجد</td></tr>';
+}
+document.getElementById('res-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { error } = await sb.from('admission_results').insert([{
+        trainee_name: document.getElementById('res-name').value.trim(),
+        status: document.getElementById('res-status').value,
+        pdf_url: document.getElementById('res-pdf').value.trim() || null,
+        is_published: true
+    }]);
+    if (error) return setMsg('res-msg', error.message, true);
+    setMsg('res-msg', 'تم الحفظ.', false); e.target.reset(); await loadAllData();
 });
 
 (async function initAdmin() {
     if (!isCloud || !sb) return;
     const { data } = await sb.auth.getSession();
-    if (data && data.session) {
-        await showAppIfAuthorized(data.session);
-    }
+    if (data && data.session) await showAppIfAuthorized(data.session);
 })();
 </script>
 </body>
 </html>
+
 
