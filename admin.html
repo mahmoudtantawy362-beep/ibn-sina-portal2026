@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بن سينا 2026 — لوحة تحكم المدير</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+:root {
+    --navy: #163a5f;
+    --navy-dark: #0f2944;
+    --navy-light: #e9f1f8;
+    --bg: #f1f4f8;
+    --card: #ffffff;
+    --tile: #f4f6f9;
+    --tile-hover: #e8eef5;
+    --border: #dde4ec;
+    --text: #1b2a3b;
+    --muted: #64748b;
+    --green-bg: #e6f4ea;
+    --green-text: #1e7e34;
+    --danger: #b42318;
+    --danger-bg: #fef3f2;
+    --gold: #c99a2e;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+}
+#login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #0f2944 0%, #1c4c7c 100%);
+}
+.login-card {
+    background: #fff;
+    width: 100%;
+    max-width: 420px;
+    border-radius: 22px;
+    padding: 32px 26px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    text-align: center;
+}
+.login-icon {
+    width: 64px; height: 64px; background: var(--navy); color: #fff;
+    border-radius: 18px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px; font-size: 28px;
+}
+.login-card h1 { margin: 0 0 6px; font-size: 24px; color: var(--navy-dark); }
+.login-card p { margin: 0 0 22px; color: var(--muted); font-size: 14px; }
+.field { text-align: right; margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+input, select, textarea {
+    width: 100%; padding: 11px 13px; border: 1px solid #cbd5e1;
+    border-radius: 10px; font: inherit; font-size: 14px; background: #fff; color: var(--text);
+}
+textarea { min-height: 80px; resize: vertical; }
+.btn {
+    border: 0; border-radius: 10px; padding: 11px 18px; font: inherit;
+    font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex;
+    align-items: center; justify-content: center; gap: 8px; text-decoration: none;
+}
+.btn-primary { background: var(--navy); color: #fff; }
+.btn-secondary { background: var(--navy-light); color: var(--navy); }
+.btn-danger { background: var(--danger-bg); color: var(--danger); }
+.btn-gold { background: var(--gold); color: #fff; }
+.btn-green { background: var(--green-text); color: #fff; }
+.btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+.btn-block { width: 100%; }
+
+#app-shell { display: none; max-width: 980px; margin: 0 auto; padding: 18px 14px 48px; }
+.main-header-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 22px;
+    padding: 20px; margin-bottom: 18px;
+}
+.header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.brand-group { display: flex; align-items: center; gap: 14px; }
+.brand-logo { width: 52px; height: 52px; border-radius: 14px; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.brand-title h2 { margin: 0; font-size: 21px; }
+.brand-title span { font-size: 14px; color: var(--muted); }
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.role-badge { background: var(--green-bg); color: var(--green-text); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.mode-badge { background: #fff4e5; color: #b45309; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.mode-badge.cloud { background: #e0f2fe; color: #0369a1; }
+
+.nav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.nav-tile {
+    background: var(--tile); border: 1px solid transparent; border-radius: 14px;
+    padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer;
+    font: inherit; font-size: 15px; font-weight: 700; color: #1f2937; text-align: right;
+}
+.nav-tile:hover { background: var(--tile-hover); border-color: #cbd8e6; }
+.nav-tile.active { background: var(--navy); color: #fff; }
+
+.section { display: none; }
+.section.active { display: block; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; margin-bottom: 16px; }
+.card h3 { margin: 0 0 14px; font-size: 18px; color: var(--navy-dark); }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.stat-box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+.stat-num { font-size: 28px; font-weight: 800; color: var(--navy); }
+.stat-label { font-size: 13px; color: var(--muted); }
+.form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+.full-span { grid-column: 1 / -1; }
+.item-list { display: flex; flex-direction: column; gap: 10px; }
+.item-row { border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fafbfd; }
+.item-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--navy-light); color: var(--navy); }
+.pill-green { background: var(--green-bg); color: var(--green-text); }
+.pill-gray { background: #e5e7eb; color: #4b5563; }
+.item-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.checkbox-row { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 14px; font-weight: 600; }
+.checkbox-row input { width: auto; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--navy-dark); color: #fff; padding: 12px 22px; border-radius: 12px; font-size: 14px; font-weight: 700; z-index: 9999; display: none; }
+.toast.error { background: var(--danger); }
+.toast.success { background: var(--green-text); }
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+    <div class="login-card">
+        <div class="login-icon">🎓</div>
+        <h1>بن سينا 2026</h1>
+        <p>لوحة التحكم الموحدة — معهد ابن سينا ثقة</p>
+        <form id="login-form">
+            <div class="field"><label>اسم المستخدم</label><input id="login-user" type="text" required placeholder="بن سينا 2026"></div>
+            <div class="field"><label>كلمة المرور</label><input id="login-pass" type="password" required placeholder="••••••••"></div>
+            <button type="submit" class="btn btn-primary btn-block">تسجيل الدخول إلى الإدارة</button>
+        </form>
+        <p id="login-error" style="color:#b42318;font-size:13px;margin-top:12px;display:none;"></p>
+    </div>
+</div>
+
+<div id="app-shell">
+    <div class="main-header-card">
+        <div class="header-top">
+            <div class="brand-group">
+                <div class="brand-logo">🎓</div>
+                <div class="brand-title">
+                    <h2>ابن سينا ثقة</h2>
+                    <span>التحكم الكامل — بن سينا 2026</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span class="role-badge">المدير</span>
+                <span id="conn-badge" class="mode-badge">وضع محلي</span>
+                <button class="btn btn-danger btn-sm" onclick="logout()">خروج</button>
+            </div>
+        </div>
+
+        <div class="nav-grid" id="nav-grid">
+            <button class="nav-tile active" data-sec="sec-home"><span>الرئيسية</span></button>
+            <button class="nav-tile" data-sec="sec-trainees"><span>إدارة المتدربين والأعضاء</span></button>
+            <button class="nav-tile" data-sec="sec-doctors"><span>المدربون والدكاترة</span></button>
+            <button class="nav-tile" data-sec="sec-subjects"><span>المواد والمحاضرات</span></button>
+            <button class="nav-tile" data-sec="sec-videos"><span>مكتبة الفيديوهات</span></button>
+            <button class="nav-tile" data-sec="sec-pdfs"><span>مكتبة PDF</span></button>
+            <button class="nav-tile" data-sec="sec-announcements"><span>الإعلانات</span></button>
+            <button class="nav-tile" data-sec="sec-results"><span>نتائج القبول</span></button>
+            <button class="nav-tile" data-sec="sec-reports"><span>التقارير ومحتوى الدكاترة</span></button>
+            <button class="nav-tile" data-sec="sec-settings"><span>الإعدادات</span></button>
+        </div>
+    </div>
+
+    <div id="sec-home" class="section active">
+        <div class="stats-grid">
+            <div class="stat-box"><div class="stat-num" id="st-doctors">0</div><div class="stat-label">الدكاترة وهيئة التدريس</div></div>
+            <div class="stat-box"><div class="stat-num" id="st-subjects">0</div><div class="stat-label">المواد الدراسية</div></div>
+            <div class="stat-box"><div class="stat-num" id="st-videos">0</div><div class="stat-label">الفيديوهات</div></div>
+            <div class="stat-box"><div class="stat-num" id="st-pdfs">0</div><div class="stat-label">ملفات PDF والملازم</div></div>
+        </div>
+        <div class="card"><h3>المزامنة والحماية</h3><p style="margin:0;color:var(--muted)">جميع الإضافات والاعتمادات والحذف تتم من هنا فقط وتنعكس مباشرة على بوابة المتدربين المحمية.</p></div>
+    </div>
+
+    <div id="sec-trainees" class="section">
+        <div class="card">
+            <h3>إضافة متدرب / دكتور / مدير وتفعيله فورًا</h3>
+            <form id="admin-add-form" class="form-grid">
+                <div class="field"><label>الاسم الرباعي</label><input id="add-name" required placeholder="مثال: محمد أحمد علي حسن"></div>
+                <div class="field"><label>الرقم القومي (14 رقمًا)</label><input id="add-nid" required pattern="[0-9]{14}" maxlength="14" placeholder="12345678901234"></div>
+                <div class="field full-span">
+                    <label>الصفة</label>
+                    <select id="add-role">
+                        <option value="student">متدرب</option>
+                        <option value="doctor">دكتور / محاضر</option>
+                        <option value="manager">مدير المركز</option>
+                    </select>
+                </div>
+                <div class="field full-span"><button type="submit" class="btn btn-green">إضافة وتفعيل فورًا</button></div>
+            </form>
+        </div>
+        <div class="card">
+            <h3>قائمة الأعضاء وطلبات التسجيل</h3>
+            <div class="form-grid" style="margin-bottom:12px;">
+                <input id="admin-search" placeholder="بحث بالاسم أو الرقم القومي..." oninput="renderMembers()">
+                <select id="admin-role-filter" onchange="renderMembers()">
+                    <option value="">كل الصفات</option>
+                    <option value="student">متدرب</option>
+                    <option value="doctor">دكتور</option>
+                    <option value="manager">مدير</option>
+                </select>
+            </div>
+            <div class="item-list" id="reg-requests-list"></div>
+        </div>
+    </div>
+
+    <div id="sec-doctors" class="section">
+        <div class="card">
+            <h3>إضافة / تعديل دكتور</h3>
+            <form id="doc-form" class="form-grid">
+                <input type="hidden" id="doc-id">
+                <div class="field"><label>الاسم الكامل</label><input id="doc-name" required></div>
+                <div class="field"><label>الصفة الوظيفية</label><input id="doc-title" required></div>
+                <div class="field"><label>التخصص</label><input id="doc-specialty" required></div>
+                <div class="field"><label>رابط صورة</label><input id="doc-photo"></div>
+                <div class="field full-span"><label>النبذة</label><textarea id="doc-bio"></textarea></div>
+                <div class="field full-span" style="display:flex;gap:16px;">
+                    <label class="checkbox-row"><input type="checkbox" id="doc-mgmt"> إدارة المعهد</label>
+                    <label class="checkbox-row"><input type="checkbox" id="doc-visible" checked> ظاهر للمتدربين</label>
+                </div>
+                <div class="field full-span"><button type="submit" class="btn btn-primary">حفظ</button> <button type="button" class="btn btn-secondary" onclick="resetDocForm()">إلغاء</button></div>
+            </form>
+        </div>
+        <div class="card"><h3>قائمة الدكاترة</h3><div class="item-list" id="doctors-list"></div></div>
+    </div>
+
+    <div id="sec-subjects" class="section">
+        <div class="card">
+            <h3>إضافة / تعديل مادة</h3>
+            <form id="sub-form" class="form-grid">
+                <input type="hidden" id="sub-id">
+                <div class="field"><label>اسم المادة</label><input id="sub-name" required></div>
+                <div class="field"><label>الفرقة</label><input id="sub-course" value="الفرقة الأولى" required></div>
+                <div class="field"><label>الدكتور</label><select id="sub-doctor"></select></div>
+                <div class="field"><label>الترتيب</label><input id="sub-order" type="number" value="1"></div>
+                <div class="field full-span"><label class="checkbox-row"><input type="checkbox" id="sub-visible" checked> ظاهرة</label></div>
+                <div class="field full-span"><button type="submit" class="btn btn-primary">حفظ المادة</button></div>
+            </form>
+        </div>
+        <div class="card"><h3>المواد المسجلة</h3><div class="item-list" id="subjects-list"></div></div>
+    </div>
+
+    <div id="sec-videos" class="section">
+        <div class="card">
+            <h3>إضافة فيديو</h3>
+            <form id="video-form" class="form-grid">
+                <div class="field"><label>العنوان</label><input id="vid-title" required></div>
+                <div class="field"><label>المادة</label><select id="vid-subject"></select></div>
+                <div class="field"><label>الدكتور</label><select id="vid-doctor"></select></div>
+                <div class="field"><label>الفرقة</label><input id="vid-course" value="الفرقة الأولى"></div>
+                <div class="field full-span"><label>رابط خارجي</label><input id="vid-url"></div>
+                <div class="field full-span"><label>رفع ملف فيديو</label><input id="vid-file" type="file" accept="video/*"></div>
+                <div class="field full-span"><label>الوصف</label><textarea id="vid-desc"></textarea></div>
+                <div class="field full-span" style="display:flex;gap:16px;">
+                    <label class="checkbox-row"><input type="checkbox" id="vid-published" checked> منشور</label>
+                    <label class="checkbox-row"><input type="checkbox" id="vid-download"> السماح بالتنزيل (غير موصى به)</label>
+                </div>
+                <div class="field full-span"><button type="submit" class="btn btn-primary">نشر الفيديو</button></div>
+            </form>
+        </div>
+        <div class="card"><h3>الفيديوهات</h3><div class="item-list" id="videos-list"></div></div>
+    </div>
+
+    <div id="sec-pdfs" class="section">
+        <div class="card">
+            <h3>إضافة ملف PDF / ملزمة / مراجعة</h3>
+            <form id="pdf-form" class="form-grid">
+                <div class="field"><label>العنوان</label><input id="pdf-title" required></div>
+                <div class="field"><label>النوع</label><select id="pdf-type"><option value="pdf">PDF</option><option value="handout">ملزمة</option><option value="review">مراجعة نهائية</option></select></div>
+                <div class="field"><label>المادة</label><select id="pdf-subject"></select></div>
+                <div class="field"><label>الدكتور</label><select id="pdf-doctor"></select></div>
+                <div class="field"><label>الفرقة</label><input id="pdf-course" value="الفرقة الأولى"></div>
+                <div class="field"><label>رابط خارجي</label><input id="pdf-url"></div>
+                <div class="field full-span"><label>ملف</label><input id="pdf-file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx"></div>
+                <div class="field full-span"><label>الوصف</label><textarea id="pdf-desc"></textarea></div>
+                <div class="field full-span" style="display:flex;gap:16px;">
+                    <label class="checkbox-row"><input type="checkbox" id="pdf-published" checked> منشور</label>
+                    <label class="checkbox-row"><input type="checkbox" id="pdf-download"> السماح بالتنزيل (غير موصى به)</label>
+                </div>
+                <div class="field full-span"><button type="submit" class="btn btn-primary">نشر الملف</button></div>
+            </form>
+        </div>
+        <div class="card"><h3>الملفات</h3><div class="item-list" id="pdfs-list"></div></div>
+    </div>
+
+    <div id="sec-announcements" class="section">
+        <div class="card">
+            <h3>إضافة إعلان</h3>
+            <form id="ann-form" class="form-grid">
+                <div class="field full-span"><label>العنوان</label><input id="ann-title" required></div>
+                <div class="field full-span"><label>النص</label><textarea id="ann-body" required></textarea></div>
+                <div class="field full-span" style="display:flex;gap:16px;">
+                    <label class="checkbox-row"><input type="checkbox" id="ann-pinned"> مثبت</label>
+                    <label class="checkbox-row"><input type="checkbox" id="ann-published" checked> منشور</label>
+                </div>
+                <div class="field full-span"><button type="submit" class="btn btn-primary">نشر</button></div>
+            </form>
+        </div>
+        <div class="card"><h3>الإعلانات</h3><div class="item-list" id="announcements-list"></div></div>
+    </div>
+
+    <div id="sec-results" class="section">
+        <div class="card">
+            <h3>إضافة نتيجة قبول</h3>
+            <form id="res-form" class="form-grid">
+                <div class="field"><label>الاسم</label><input id="res-name" required></div>
+                <div class="field"><label>الرقم القومي (14)</label><input id="res-nid" maxlength="14" pattern="[0-9]{14}"></div>
+                <div class="field"><label>العام</label><input id="res-year" value="2026" required></div>
+                <div class="field"><label>الدفعة</label><input id="res-cohort" value="الدفعة الأولى" required></div>
+                <div class="field"><label>الحالة</label><select id="res-status"><option value="مقبول">مقبول</option><option value="قيد المراجعة">قيد المراجعة</option><option value="غير مقبول">غير مقبول</option></select></div>
+                <div class="field"><label>ملف PDF</label><input id="res-file" type="file" accept=".pdf"></div>
+                <div class="field full-span" style="display:flex;gap:16px;">
+                    <label class="checkbox-row"><input type="checkbox" id="res-published"> نشر</label>
+                    <label class="checkbox-row"><input type="checkbox" id="res-download"> السماح بالتنزيل</label>
+                </div>
+                <div class="field full-span"><button type="submit" class="btn btn-primary">حفظ</button></div>
+            </form>
+        </div>
+        <div class="card"><h3>النتائج</h3><div class="item-list" id="results-list"></div></div>
+    </div>
+
+    <div id="sec-reports" class="section">
+        <div class="card">
+            <h3>توزيع المحتوى حسب الدكتور</h3>
+            <div class="item-list" id="doctor-breakdown-list"></div>
+        </div>
+    </div>
+
+    <div id="sec-settings" class="section">
+        <div class="card">
+            <h3>نسخة احتياطية</h3>
+            <button class="btn btn-gold" onclick="exportLegacyJson()">تصدير JSON</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const store = window.IbnSinaStore;
+const { isCloud, sbClient } = store.init();
+if (isCloud) {
+    const b = document.getElementById('conn-badge');
+    b.textContent = 'متصل بالسحابة (Supabase)';
+    b.classList.add('cloud');
+}
+
+function toast(msg, type = 'success') {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.className = 'toast ' + type; el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function roleLabel(r) {
+    return r === 'manager' ? 'مدير المركز' : (r === 'doctor' ? 'دكتور / محاضر' : 'متدرب');
+}
+
+document.querySelectorAll('.nav-tile').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tile').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.sec).classList.add('active');
+    });
+});
+
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const u = document.getElementById('login-user').value.trim();
+    const p = document.getElementById('login-pass').value;
+    const err = document.getElementById('login-error');
+    err.style.display = 'none';
+    if (isCloud) {
+        try {
+            const { data, error } = await sbClient.auth.signInWithPassword({ email: store.mapEmail(u), password: p });
+            if (error) throw error;
+            const { data: prof } = await sbClient.from('profiles').select('role').eq('id', data.user.id).single();
+            if (!prof || prof.role !== 'admin') { await sbClient.auth.signOut(); throw new Error('ليس لديك صلاحية المدير.'); }
+            enterApp();
+        } catch (ex) { err.textContent = ex.message; err.style.display = 'block'; }
+    } else if (u === 'بن سينا 2026' && p === '1234567') {
+        sessionStorage.setItem('ibnsina_admin_session', '1');
+        enterApp();
+    } else { err.textContent = 'بيانات الدخول غير صحيحة.'; err.style.display = 'block'; }
+});
+
+function enterApp() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-shell').style.display = 'block';
+    loadAllData();
+}
+async function logout() {
+    if (isCloud) await sbClient.auth.signOut();
+    sessionStorage.removeItem('ibnsina_admin_session');
+    location.reload();
+}
+
+let DB = { doctors: [], subjects: [], contents: [], announcements: [], registration_requests: [], admission_results: [] };
+
+async function loadAllData() {
+    if (isCloud) {
+        const [d, s, c, a, r, res] = await Promise.all([
+            sbClient.from('doctors').select('*').order('display_order'),
+            sbClient.from('subjects').select('*').order('display_order'),
+            sbClient.from('contents').select('*').order('created_at', { ascending: false }),
+            sbClient.from('announcements').select('*').order('created_at', { ascending: false }),
+            sbClient.from('registration_requests').select('*').order('created_at', { ascending: false }),
+            sbClient.from('admission_results').select('*').order('created_at', { ascending: false })
+        ]);
+        DB = { doctors: d.data||[], subjects: s.data||[], contents: c.data||[], announcements: a.data||[], registration_requests: r.data||[], admission_results: res.data||[] };
+    } else {
+        DB = store.readLocal();
+    }
+    renderAll();
+}
+
+function renderAll() {
+    document.getElementById('st-doctors').textContent = DB.doctors.length;
+    document.getElementById('st-subjects').textContent = DB.subjects.length;
+    document.getElementById('st-videos').textContent = DB.contents.filter(x => x.content_type === 'video').length;
+    document.getElementById('st-pdfs').textContent = DB.contents.filter(x => x.content_type !== 'video').length;
+
+    const docOpts = '<option value="">-- اختر --</option>' + DB.doctors.map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');
+    ['sub-doctor','vid-doctor','pdf-doctor'].forEach(id => document.getElementById(id).innerHTML = docOpts);
+    const subOpts = '<option value="">-- اختر --</option>' + DB.subjects.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+    ['vid-subject','pdf-subject'].forEach(id => document.getElementById(id).innerHTML = subOpts);
+
+    document.getElementById('doctors-list').innerHTML = DB.doctors.map(d => `
+        <div class="item-row"><div><strong>${esc(d.name)}</strong> <span class="pill">${esc(d.specialty)}</span></div>
+        <div class="item-actions"><button class="btn btn-secondary btn-sm" onclick="editDoctor('${esc(d.id)}')">تعديل</button><button class="btn btn-danger btn-sm" onclick="deleteDoctor('${esc(d.id)}')">حذف</button></div></div>
+    `).join('') || 'لا يوجد';
+
+    document.getElementById('subjects-list').innerHTML = DB.subjects.map(s => `
+        <div class="item-row"><div><strong>${esc(s.name)}</strong> <span class="pill">${esc(s.course_level)}</span></div>
+        <div class="item-actions"><button class="btn btn-danger btn-sm" onclick="deleteSubject('${esc(s.id)}')">حذف</button></div></div>
+    `).join('') || 'لا يوجد';
+
+    const renderC = list => list.map(c => `
+        <div class="item-row"><div><strong>${esc(c.title)}</strong> <span class="pill ${c.is_published?'pill-green':'pill-gray'}">${c.is_published?'منشور':'مخفي'}</span></div>
+        <div class="item-actions"><button class="btn btn-secondary btn-sm" onclick="togglePublish('${esc(c.id)}',${!c.is_published})">${c.is_published?'إخفاء':'نشر'}</button><button class="btn btn-danger btn-sm" onclick="deleteContent('${esc(c.id)}')">حذف</button></div></div>
+    `).join('') || 'لا يوجد';
+    document.getElementById('videos-list').innerHTML = renderC(DB.contents.filter(x => x.content_type === 'video'));
+    document.getElementById('pdfs-list').innerHTML = renderC(DB.contents.filter(x => x.content_type !== 'video'));
+
+    document.getElementById('announcements-list').innerHTML = DB.announcements.map(a => `
+        <div class="item-row"><div><strong>${esc(a.title)}</strong><div class="item-meta">${esc(a.body)}</div></div>
+        <button class="btn btn-danger btn-sm" onclick="deleteAnnouncement('${esc(a.id)}')">حذف</button></div>
+    `).join('') || 'لا يوجد';
+
+    document.getElementById('results-list').innerHTML = DB.admission_results.map(x => `
+        <div class="item-row">
+            <div><strong>${esc(x.trainee_name)}</strong> <span class="pill">${esc(x.status)}</span>
+            ${x.pdf_url ? `<a class="btn btn-secondary btn-sm" href="${esc(x.pdf_url)}" target="_blank">فتح PDF</a>` : ''}</div>
+            <div class="item-actions">
+                <button class="btn btn-secondary btn-sm" onclick="toggleResultPublish('${esc(x.id)}',${!x.is_published})">${x.is_published?'إخفاء':'نشر'}</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteResult('${esc(x.id)}')">حذف</button>
+            </div>
+        </div>
+    `).join('') || 'لا يوجد';
+
+    document.getElementById('doctor-breakdown-list').innerHTML = DB.doctors.map(d => {
+        const items = DB.contents.filter(c => c.doctor_id === d.id);
+        const v = items.filter(c => c.content_type === 'video').length;
+        const p = items.filter(c => c.content_type === 'pdf').length;
+        const h = items.filter(c => c.content_type === 'handout').length;
+        const r = items.filter(c => c.content_type === 'review').length;
+        return `<div class="item-row"><div><strong>${esc(d.name)}</strong></div><div class="item-meta"><span class="pill">فيديو: ${v}</span><span class="pill">PDF: ${p}</span><span class="pill">ملازم: ${h}</span><span class="pill">مراجعات: ${r}</span></div></div>`;
+    }).join('') || 'لا يوجد';
+
+    renderMembers();
+}
+
+function renderMembers() {
+    const q = (document.getElementById('admin-search').value || '').trim();
+    const rf = document.getElementById('admin-role-filter').value;
+    const list = (DB.registration_requests || []).filter(m =>
+        (!q || (m.full_name_4 || '').includes(q) || (m.national_id || '').includes(q)) &&
+        (!rf || (m.role || 'student') === rf)
+    );
+    document.getElementById('reg-requests-list').innerHTML = list.map(m => {
+        const role = m.role || 'student';
+        return `<div class="item-row">
+            <div>
+                <strong>${esc(m.full_name_4)}</strong>
+                <div class="item-meta">
+                    <span>الرقم القومي: ${esc(m.national_id)}</span>
+                    <span class="pill">${roleLabel(role)}</span>
+                    <span class="pill ${m.status==='approved'?'pill-green':'pill-gray'}">${m.status==='approved'?'معتمد':'قيد المراجعة'}</span>
+                </div>
+            </div>
+            <div class="item-actions">
+                ${m.status !== 'approved' ? `<button class="btn btn-green btn-sm" onclick="setRegStatus('${esc(m.id)}','approved')">اعتماد</button>` : ''}
+                <select style="width:auto;padding:5px 8px;font-size:12px;" onchange="changeMemberRole('${esc(m.id)}',this.value)">
+                    <option value="student" ${role==='student'?'selected':''}>متدرب</option>
+                    <option value="doctor" ${role==='doctor'?'selected':''}>دكتور</option>
+                    <option value="manager" ${role==='manager'?'selected':''}>مدير</option>
+                </select>
+                <button class="btn btn-danger btn-sm" onclick="deleteMember('${esc(m.id)}')">حذف</button>
+            </div>
+        </div>`;
+    }).join('') || 'لا يوجد أعضاء مطابقون.';
+}
+
+document.getElementById('admin-add-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+        full_name_4: document.getElementById('add-name').value.trim(),
+        national_id: document.getElementById('add-nid').value.trim(),
+        role: document.getElementById('add-role').value,
+        status: 'approved',
+        created_at: new Date().toISOString()
+    };
+    if (isCloud) await sbClient.from('registration_requests').insert([payload]);
+    else { DB.registration_requests.unshift({ id: 'reg-' + Date.now(), ...payload }); store.writeLocal(DB); }
+    e.target.reset(); await loadAllData(); toast('تمت الإضافة والتفعيل');
+});
+
+async function setRegStatus(id, status) {
+    if (isCloud) await sbClient.from('registration_requests').update({ status, reviewed_at: new Date().toISOString() }).eq('id', id);
+    else { const r = DB.registration_requests.find(x => x.id === id); if (r) r.status = status; store.writeLocal(DB); }
+    await loadAllData(); toast('تم التحديث');
+}
+async function changeMemberRole(id, role) {
+    if (isCloud) await sbClient.from('registration_requests').update({ role }).eq('id', id);
+    else { const r = DB.registration_requests.find(x => x.id === id); if (r) r.role = role; store.writeLocal(DB); }
+    await loadAllData(); toast('تم تغيير الصفة');
+}
+async function deleteMember(id) {
+    if (!confirm('حذف العضو نهائيًا؟')) return;
+    if (isCloud) await sbClient.from('registration_requests').delete().eq('id', id);
+    else { DB.registration_requests = DB.registration_requests.filter(x => x.id !== id); store.writeLocal(DB); }
+    await loadAllData(); toast('تم الحذف');
+}
+
+async function uploadFileIfAny(input) {
+    const file = input.files[0];
+    if (!file) return { file_url: '', file_path: '', file_name: '', file_size: 0 };
+    if (isCloud) {
+        const ext = file.name.split('.').pop();
+        const path = `uploads/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+        const { error } = await sbClient.storage.from(window.IBN_SINA_CONFIG.STORAGE_BUCKET).upload(path, file);
+        if (error) throw error;
+        const { data } = sbClient.storage.from(window.IBN_SINA_CONFIG.STORAGE_BUCKET).getPublicUrl(path);
+        return { file_url: data.publicUrl, file_path: path, file_name: file.name, file_size: file.size };
+    }
+    return { file_url: '', file_path: '', file_name: file.name, file_size: file.size };
+}
+
+document.getElementById('doc-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('doc-id').value;
+    const payload = {
+        name: document.getElementById('doc-name').value.trim(),
+        title: document.getElementById('doc-title').value.trim(),
+        specialty: document.getElementById('doc-specialty').value.trim(),
+        photo_url: document.getElementById('doc-photo').value.trim(),
+        bio: document.getElementById('doc-bio').value.trim(),
+        is_management: document.getElementById('doc-mgmt').checked,
+        is_visible: document.getElementById('doc-visible').checked
+    };
+    if (isCloud) { if (id) await sbClient.from('doctors').update(payload).eq('id', id); else await sbClient.from('doctors').insert([payload]); }
+    else { if (id) Object.assign(DB.doctors.find(x => x.id === id) || {}, payload); else DB.doctors.push({ id: 'doc-' + Date.now(), ...payload, display_order: DB.doctors.length + 1 }); store.writeLocal(DB); }
+    resetDocForm(); await loadAllData(); toast('تم الحفظ');
+});
+function editDoctor(id) {
+    const d = DB.doctors.find(x => x.id === id); if (!d) return;
+    document.getElementById('doc-id').value = d.id; document.getElementById('doc-name').value = d.name;
+    document.getElementById('doc-title').value = d.title; document.getElementById('doc-specialty').value = d.specialty;
+    document.getElementById('doc-photo').value = d.photo_url || ''; document.getElementById('doc-bio').value = d.bio || '';
+    document.getElementById('doc-mgmt').checked = !!d.is_management; document.getElementById('doc-visible').checked = d.is_visible !== false;
+}
+function resetDocForm() { document.getElementById('doc-form').reset(); document.getElementById('doc-id').value = ''; }
+async function deleteDoctor(id) { if (!confirm('حذف؟')) return; if (isCloud) await sbClient.from('doctors').delete().eq('id', id); else { DB.doctors = DB.doctors.filter(x => x.id !== id); store.writeLocal(DB); } await loadAllData(); }
+
+document.getElementById('sub-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = { name: document.getElementById('sub-name').value.trim(), course_level: document.getElementById('sub-course').value.trim(), doctor_id: document.getElementById('sub-doctor').value || null, display_order: +document.getElementById('sub-order').value || 1, is_visible: document.getElementById('sub-visible').checked };
+    if (isCloud) await sbClient.from('subjects').insert([payload]); else { DB.subjects.push({ id: 'sub-' + Date.now(), ...payload }); store.writeLocal(DB); }
+    e.target.reset(); await loadAllData(); toast('تم الحفظ');
+});
+async function deleteSubject(id) { if (isCloud) await sbClient.from('subjects').delete().eq('id', id); else { DB.subjects = DB.subjects.filter(x => x.id !== id); store.writeLocal(DB); } await loadAllData(); }
+
+async function saveContent(type, formId, fileId, urlId, titleId, subId, docId, courseId, descId, pubId, dlId) {
+    const up = await uploadFileIfAny(document.getElementById(fileId));
+    const payload = {
+        title: document.getElementById(titleId).value.trim(), content_type: type,
+        subject_id: document.getElementById(subId).value || null, doctor_id: document.getElementById(docId).value || null,
+        course_level: document.getElementById(courseId).value.trim(), external_url: document.getElementById(urlId).value.trim(),
+        description: document.getElementById(descId).value.trim(), is_published: document.getElementById(pubId).checked,
+        allow_download: document.getElementById(dlId).checked, ...up, created_at: new Date().toISOString()
+    };
+    if (isCloud) await sbClient.from('contents').insert([payload]); else { DB.contents.unshift({ id: 'cnt-' + Date.now(), ...payload }); store.writeLocal(DB); }
+    document.getElementById(formId).reset(); await loadAllData(); toast('تم النشر');
+}
+document.getElementById('video-form').addEventListener('submit', e => { e.preventDefault(); saveContent('video','video-form','vid-file','vid-url','vid-title','vid-subject','vid-doctor','vid-course','vid-desc','vid-published','vid-download'); });
+document.getElementById('pdf-form').addEventListener('submit', e => { e.preventDefault(); saveContent(document.getElementById('pdf-type').value,'pdf-form','pdf-file','pdf-url','pdf-title','pdf-subject','pdf-doctor','pdf-course','pdf-desc','pdf-published','pdf-download'); });
+
+async function togglePublish(id, v) { if (isCloud) await sbClient.from('contents').update({ is_published: v }).eq('id', id); else { const c = DB.contents.find(x => x.id === id); if (c) c.is_published = v; store.writeLocal(DB); } await loadAllData(); }
+async function deleteContent(id) { if (isCloud) await sbClient.from('contents').delete().eq('id', id); else { DB.contents = DB.contents.filter(x => x.id !== id); store.writeLocal(DB); } await loadAllData(); }
+
+document.getElementById('ann-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = { title: document.getElementById('ann-title').value.trim(), body: document.getElementById('ann-body').value.trim(), is_pinned: document.getElementById('ann-pinned').checked, is_published: document.getElementById('ann-published').checked, created_at: new Date().toISOString() };
+    if (isCloud) await sbClient.from('announcements').insert([payload]); else { DB.announcements.unshift({ id: 'ann-' + Date.now(), ...payload }); store.writeLocal(DB); }
+    e.target.reset(); await loadAllData(); toast('تم النشر');
+});
+async function deleteAnnouncement(id) { if (isCloud) await sbClient.from('announcements').delete().eq('id', id); else { DB.announcements = DB.announcements.filter(x => x.id !== id); store.writeLocal(DB); } await loadAllData(); }
+
+document.getElementById('res-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const up = await uploadFileIfAny(document.getElementById('res-file'));
+    const rawNid = document.getElementById('res-nid').value.trim();
+    const payload = { trainee_name: document.getElementById('res-name').value.trim(), national_id_masked: rawNid ? store.maskNationalId(rawNid) : '', academic_year: document.getElementById('res-year').value.trim(), cohort: document.getElementById('res-cohort').value.trim(), status: document.getElementById('res-status').value, pdf_url: up.file_url, allow_download: document.getElementById('res-download').checked, is_published: document.getElementById('res-published').checked, created_at: new Date().toISOString() };
+    if (isCloud) await sbClient.from('admission_results').insert([payload]); else { DB.admission_results.unshift({ id: 'res-' + Date.now(), ...payload }); store.writeLocal(DB); }
+    e.target.reset(); await loadAllData(); toast('تم الحفظ');
+});
+async function toggleResultPublish(id, v) { if (isCloud) await sbClient.from('admission_results').update({ is_published: v }).eq('id', id); else { const x = DB.admission_results.find(r => r.id === id); if (x) x.is_published = v; store.writeLocal(DB); } await loadAllData(); }
+async function deleteResult(id) { if (isCloud) await sbClient.from('admission_results').delete().eq('id', id); else { DB.admission_results = DB.admission_results.filter(x => x.id !== id); store.writeLocal(DB); } await loadAllData(); }
+
+function exportLegacyJson() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' }));
+    a.download = 'نسخة_احتياطية_ابن_سينا_ثقة.json';
+    a.click();
+}
+if (!isCloud && sessionStorage.getItem('ibnsina_admin_session') === '1') enterApp();
+</script>
+</body>
+</html>
