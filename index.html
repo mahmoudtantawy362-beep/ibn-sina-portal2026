@@ -326,8 +326,8 @@ function toggleAuthMode(mode) {
     document.getElementById('login-reg-form').style.display = mode === 'register' ? 'block' : 'none';
 }
 function roleLabel(role) {
-  return role === 'manager' ? 'مدير المركز' : (role === 'doctor' ? 'مشرف / محاضر' : 'متدرب');
-
+  return role === 'manager' ? 'مدير المركز' : (role === 'doctor' ? 'مشرف / محاضر' : 'متدرب'));
+}
 const PdfViewer = (function() {
     const modal = document.getElementById("pdfViewerModal");
     const iframe = document.getElementById("pdfIframe");
