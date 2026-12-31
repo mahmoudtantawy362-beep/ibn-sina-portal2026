@@ -422,7 +422,7 @@ document.getElementById('login-form').addEventListener('submit', async function(
   if (!approved) { err.textContent = 'البيانات غير مطابقة أو غير معتمدة.'; err.style.display = 'block'; return; }
   CURRENT_USER = { name: approved.full_name_4, nid: p, role: approved.role || 'student' };
   applyWatermark(CURRENT_USER);
-  document.getElementById('welcome-student').textContent = 'مرحبًا: ' + CURRENT_USER.name + ' (' + roleLabel(CURRENT_USER.role) + ')';
+  document.getElementById('welcome-student').textContent = 'مرحبًا: ' + CURRENT_USER.name;
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('portal').style.display = 'block';
   loadData();
